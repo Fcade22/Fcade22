@@ -433,9 +433,23 @@
   }
   .tilde small { display: block; margin-top: 3px; font-size: 13px; font-weight: 400; color: var(--tenue); }
   #catDatosPrecio[hidden] { display: none; }
+  /* ---------- Presupuestos de obra ---------- */
+  #obCuerpo[hidden], #obClave[hidden], #obElegir[hidden] { display: none; }
+  .ob-cant { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--cafe-medio); }
+  .ob-ajustes { margin-top: 22px; }
+  .ob-grilla { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .ob-grilla label { margin: 0; font-size: 11px; }
+  .ob-grilla input { margin-top: 5px; padding: 11px 12px; }
+  .ob-resumen { margin: 4px 0 0; padding: 14px 15px; border: 1px solid var(--borde); border-radius: 13px; }
+  .ob-resumen dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 0; margin: 0; font-size: 14px; }
+  .ob-resumen dt { color: var(--cafe-medio); }
+  .ob-resumen dd { margin: 0; padding-left: 12px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ob-resumen .grande { padding-top: 10px; margin-top: 4px; border-top: 1px solid var(--borde); font-size: 19px; font-weight: 700; color: var(--cafe-oscuro); }
+  .ob-resumen p { margin: 8px 0 0; font-size: 13px; color: var(--tenue); }
   /* En celulares angostos la lista necesita el ancho: foto + nombre + precio en un renglon. */
   @media (max-width: 420px) {
-    #formCatalogo { padding-left: 16px; padding-right: 16px; }
+    .selector { display: grid; grid-template-columns: 1fr 1fr; }
+    #formCatalogo, #formObras { padding-left: 16px; padding-right: 16px; }
     .art-campo { width: 112px; }
     .articulo { gap: 8px; }
   }
@@ -452,6 +466,7 @@
       <button type="button" role="tab" id="tabPresupuesto" aria-selected="true" data-doc="presupuesto">Presupuesto</button>
       <button type="button" role="tab" id="tabRecibo" aria-selected="false" data-doc="recibo">Recibo</button>
       <button type="button" role="tab" id="tabCatalogo" aria-selected="false" data-doc="catalogo">Catálogo</button>
+      <button type="button" role="tab" id="tabObras" aria-selected="false" data-doc="obras">Presupuestos</button>
     </div>
 
     <!-- ============ PRESUPUESTO ============ -->
@@ -611,9 +626,73 @@
       <p class="estado" id="estadoCatalogo"></p>
       <button type="button" class="compartir" id="btnCompartir" hidden>Compartir el PDF</button>
     </form>
+
+    <!-- ============ PRESUPUESTOS DE OBRA ============ -->
+    <!-- Obras ya armadas (items, medidas, fotos) que preparó Francisco. Gabriel pone los precios y sale el PDF. -->
+    <form id="formObras" autocomplete="off" hidden>
+      <p class="aviso" id="obAviso"></p>
+      <div class="caja clave" id="obClave" hidden>
+        <label for="obClaveTexto">Clave</label>
+        <div class="aumento-fila">
+          <input type="text" id="obClaveTexto" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="cuatro palabras">
+          <button type="button" class="aplicar" id="obClaveOk">Abrir</button>
+        </div>
+        <p class="ayuda">Es la misma clave del catálogo mayorista. Se escribe una sola vez.</p>
+      </div>
+
+      <div id="obCuerpo" hidden>
+        <div class="campo" id="obElegir">
+          <label for="obSelect">Obra</label>
+          <select id="obSelect"></select>
+        </div>
+
+        <div class="campo">
+          <label for="obNumero">N° de presupuesto</label>
+          <input type="text" id="obNumero" inputmode="numeric">
+          <p class="ayuda">Es la misma numeración de la pestaña Presupuesto: avanza sola al generar.</p>
+        </div>
+        <div class="campo">
+          <label for="obCliente">Cliente</label>
+          <input type="text" id="obCliente">
+        </div>
+        <div class="campo">
+          <label for="obContacto">Contacto</label>
+          <input type="text" id="obContacto" placeholder="Teléfono o mail (opcional)">
+        </div>
+        <div class="campo">
+          <label for="obFecha">Fecha</label>
+          <input type="text" id="obFecha">
+        </div>
+
+        <label>Precio unitario de cada ítem</label>
+        <p class="ayuda">Si queda vacío, el presupuesto dice «a cotizar».</p>
+        <div id="obItems"></div>
+
+        <div class="caja ob-ajustes">
+          <label>Ajustes</label>
+          <div class="ob-grilla">
+            <label for="obDesc">Descuento %<input type="text" id="obDesc" inputmode="decimal" placeholder="0"></label>
+            <label for="obFlete">Flete e instal. $<input type="text" id="obFlete" inputmode="numeric" placeholder="no va"></label>
+            <label for="obIva">IVA %<input type="text" id="obIva" inputmode="decimal" placeholder="sin IVA"></label>
+            <label for="obAnt">Anticipo %<input type="text" id="obAnt" inputmode="decimal" placeholder="50"></label>
+            <label for="obVal">Validez (días)<input type="text" id="obVal" inputmode="numeric" placeholder="15"></label>
+            <label for="obPlazo">Plazo (días háb.)<input type="text" id="obPlazo" inputmode="numeric" placeholder="45"></label>
+          </div>
+          <p class="ayuda">Lo que quede vacío no aparece en el PDF.</p>
+        </div>
+
+        <div class="ob-resumen" id="obResumen"></div>
+
+        <p class="firma-nota">Se firma automáticamente<strong>Gabriel Levene · Administrador</strong></p>
+        <button type="submit" class="generar" id="btnObra">Generar PDF</button>
+        <p class="estado" id="estadoObra"></p>
+        <button type="button" class="compartir" id="btnCompartirObra" hidden>Compartir el PDF</button>
+      </div>
+    </form>
   </div>
 
 <script src="pdf-lib.min.js"></script>
+<script src="presupuestos/obras.js"></script>
 <script>
 // La libreria PDFLib se referencia recien al generar el PDF, asi el formulario
 // (fecha, filas de productos, total) funciona aunque la libreria tarde o falle.
@@ -1103,11 +1182,12 @@ function refrescarNumero(input, tipo) {
 }
 
 // ---------- selector de documento ----------
-const TITULOS = { presupuesto: "Presupuesto", recibo: "Recibo", catalogo: "Catálogo" };
+const TITULOS = { presupuesto: "Presupuesto", recibo: "Recibo", catalogo: "Catálogo", obras: "Presupuestos" };
 const formularios = {
   presupuesto: document.getElementById("formPresupuesto"),
   recibo: document.getElementById("formRecibo"),
-  catalogo: document.getElementById("formCatalogo")
+  catalogo: document.getElementById("formCatalogo"),
+  obras: document.getElementById("formObras")
 };
 
 function mostrarDocumento(tipo) {
@@ -1117,6 +1197,7 @@ function mostrarDocumento(tipo) {
     b.setAttribute("aria-selected", String(b.dataset.doc === tipo));
   });
   if (tipo === "catalogo") iniciarCatalogo();
+  if (tipo === "obras") iniciarObras();
 }
 document.querySelectorAll(".selector button").forEach(b => {
   b.addEventListener("click", () => mostrarDocumento(b.dataset.doc));
@@ -1275,9 +1356,10 @@ function base64aBytes(s) {
 function normalizarClave(t) {
   return (String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().match(/[a-z0-9]+/g) || []).join("-");
 }
-async function descifrarMayorista(clave) {
-  const res = await fetch("catalogo/mayorista.enc.json", { cache: "no-store" });
-  if (!res.ok) throw new Error("no se encontró la lista mayorista");
+// Tambien abre los presupuestos de obra (presupuestos/obras.enc.json): misma clave, mismo formato.
+async function descifrarMayorista(clave, url = "catalogo/mayorista.enc.json") {
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) throw new Error(url.includes("obras") ? "no se encontraron los presupuestos" : "no se encontró la lista mayorista");
   const j = await res.json();
   let llave;
   if (j.kdf === "PBKDF2-SHA256") {
@@ -1734,6 +1816,220 @@ document.getElementById("btnCompartir").addEventListener("click", () => {
   if (CAT.pdf) navigator.share({ files: [CAT.pdf], title: CAT.pdf.name }).catch(() => {});
 });
 
+// ================= PRESUPUESTOS DE OBRA =================
+// Francisco arma la obra (items, medidas, fotos) con Presupuestos/publicar_en_app.py y la sube
+// cifrada en presupuestos/obras.enc.json, con la misma clave del catalogo mayorista: este sitio es
+// publico y ahi va el proyecto de un cliente. Gabriel solo pone precios y ajustes; quedan guardados
+// en el telefono, por obra. El PDF lo arma presupuestos/obras.js (diseño blanco, varias paginas).
+const OBR = { obras: null, actual: null, pdf: null };
+const AJ_OBRA = ["Desc", "Flete", "Iva", "Ant", "Val", "Plazo"];
+let obrasListo = null;
+
+function obAviso(t, error) {
+  const a = document.getElementById("obAviso");
+  a.classList.toggle("error", !!error);
+  a.textContent = t || "";
+}
+function iniciarObras() {
+  if (!obrasListo) obrasListo = cargarObras().finally(() => { if (!OBR.obras) obrasListo = null; });
+  return obrasListo;
+}
+async function cargarObras() {
+  const clave = leerGuardado(CLAVE_CAT);
+  const cuerpo = document.getElementById("obCuerpo"), cajaClave = document.getElementById("obClave");
+  if (!clave) {
+    obAviso("Para abrir los presupuestos hace falta la clave (la misma del catálogo mayorista).");
+    cajaClave.hidden = false; cuerpo.hidden = true;
+    return;
+  }
+  obAviso("Abriendo los presupuestos...");
+  try {
+    OBR.obras = await descifrarMayorista(clave, "presupuestos/obras.enc.json");
+  } catch (e) {
+    OBR.obras = null;
+    const sinRed = e.message && e.message.includes("no se encontraron");
+    obAviso(sinRed ? "No se pudieron bajar los presupuestos: revisá la conexión." :
+      "La clave guardada no abre los presupuestos. Escribí la clave nueva.", true);
+    cajaClave.hidden = sinRed; cuerpo.hidden = true;
+    return;
+  }
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  obAviso(OBR.obras.length ? "" : "Todavía no hay presupuestos de obra cargados.");
+  cajaClave.hidden = true;
+  cuerpo.hidden = !OBR.obras.length;
+  if (!OBR.obras.length) return;
+  const sel = document.getElementById("obSelect");
+  sel.innerHTML = "";
+  OBR.obras.forEach((o, i) => {
+    const op = document.createElement("option");
+    op.value = String(i);
+    op.textContent = o.obra + (o.cliente ? " · " + o.cliente : "");
+    sel.appendChild(op);
+  });
+  document.getElementById("obElegir").hidden = OBR.obras.length < 2;
+  const ultima = OBR.obras.findIndex(o => o.id === leerGuardado("sl_obra_actual"));
+  sel.value = String(ultima >= 0 ? ultima : 0);
+  document.getElementById("obNumero").value = formatearNumeroDoc(proximoNumero("presupuesto"));
+  document.getElementById("obFecha").value = hoyTexto();
+  elegirObra(Number(sel.value));
+}
+
+function claveObra(o) { return "sl_obra_" + o.id; }
+function elegirObra(i) {
+  const o = OBR.obras[i];
+  OBR.actual = o;
+  guardar("sl_obra_actual", o.id);
+  const g = leerJSON(claveObra(o)) || {};
+  document.getElementById("obCliente").value = g.cliente != null ? g.cliente : (o.cliente || "");
+  document.getElementById("obContacto").value = g.contacto != null ? g.contacto : (o.contacto || "");
+  AJ_OBRA.forEach(k => { document.getElementById("ob" + k).value = (g.ajustes && g.ajustes[k]) || ""; });
+
+  const cont = document.getElementById("obItems");
+  cont.innerHTML = "";
+  o.items.forEach((it, j) => {
+    const fila = document.createElement("div");
+    fila.className = "articulo";
+    if (it.foto) {
+      const img = document.createElement("img");
+      img.className = "art-foto"; img.alt = ""; img.loading = "lazy";
+      img.src = "data:image/jpeg;base64," + it.foto;
+      fila.appendChild(img);
+    }
+    const txt = document.createElement("div");
+    txt.className = "art-texto";
+    const n = document.createElement("span"); n.className = "art-nombre";
+    n.textContent = `${String(j + 1).padStart(2, "0")} · ${it.titulo}`;
+    const c = document.createElement("span"); c.className = "ob-cant";
+    c.textContent = `Cantidad: ${it.cantidad}`;
+    const d = document.createElement("span"); d.className = "art-detalle";
+    d.textContent = it.medidas.split("\n").join(" · ");
+    txt.append(n, c, d);
+    const campo = document.createElement("div");
+    campo.className = "art-campo";
+    const pesos = document.createElement("span"); pesos.textContent = "$";
+    const inp = document.createElement("input");
+    inp.type = "text"; inp.inputMode = "numeric"; inp.placeholder = "a cotizar";
+    inp.id = "obPrecio" + j;
+    inp.setAttribute("aria-label", "Precio unitario de " + it.titulo);
+    const v = g.precios && g.precios[j];
+    inp.value = v != null ? textoPrecio(v) : "";
+    inp.addEventListener("blur", () => { const p = parseNumero(inp.value); inp.value = p == null ? "" : textoPrecio(p); });
+    campo.append(pesos, inp);
+    fila.append(txt, campo);
+    cont.appendChild(fila);
+  });
+  document.getElementById("btnCompartirObra").hidden = true;
+  document.getElementById("estadoObra").textContent = "";
+  pintarResumenObra();
+}
+
+function leerDatosObra() {
+  const o = OBR.actual;
+  const num = id => { const n = parseNumero(document.getElementById(id).value); return n == null || n < 0 ? null : n; };
+  return {
+    numero: formatearNumeroDoc(numeroDelCampo(document.getElementById("obNumero"), "presupuesto")),
+    fecha: document.getElementById("obFecha").value.trim() || hoyTexto(),
+    cliente: document.getElementById("obCliente").value.trim(),
+    contacto: document.getElementById("obContacto").value.trim(),
+    precios: o.items.map((_, j) => num("obPrecio" + j)),
+    desc: num("obDesc"), flete: num("obFlete"), iva: num("obIva"),
+    ant: num("obAnt"), val: num("obVal"), plazo: num("obPlazo")
+  };
+}
+function guardarObra() {
+  const o = OBR.actual;
+  if (!o) return;
+  const d = leerDatosObra();
+  const ajustes = {};
+  AJ_OBRA.forEach(k => { ajustes[k] = document.getElementById("ob" + k).value.trim(); });
+  guardar(claveObra(o), JSON.stringify({ cliente: d.cliente, contacto: d.contacto, precios: d.precios, ajustes }));
+}
+function pintarResumenObra() {
+  const o = OBR.actual;
+  if (!o) return;
+  const d = leerDatosObra();
+  const k = calcularObra(o, d);
+  const p = n => plataObra(n);
+  const filas = [["Subtotal", p(k.sub)]];
+  if (d.desc) filas.push([`Descuento ${d.desc}%`, "– " + p(k.desc)]);
+  if (d.flete) filas.push(["Flete e instalación", p(d.flete)]);
+  if (d.iva) filas.push([`IVA ${d.iva}%`, p(k.iva)]);
+  const r = document.getElementById("obResumen");
+  r.innerHTML = "";
+  const dl = document.createElement("dl");
+  const fila = (e, v, cls) => {
+    const dt = document.createElement("dt"), dd = document.createElement("dd");
+    dt.textContent = e; dd.textContent = v;
+    if (cls) { dt.className = cls; dd.className = cls; }
+    dl.append(dt, dd);
+  };
+  filas.forEach(([e, v]) => fila(e, v));
+  fila("Total", p(k.total), "grande");
+  if (k.ant != null) { fila(`Anticipo ${d.ant}%`, p(k.ant)); fila("Saldo", p(k.saldo)); }
+  r.appendChild(dl);
+  if (k.faltan) {
+    const n = document.createElement("p");
+    n.textContent = `${k.faltan} de ${o.items.length} ítems sin precio: salen como «a cotizar».`;
+    r.appendChild(n);
+  }
+}
+
+document.getElementById("formObras").addEventListener("input", (e) => {
+  if (e.target.id === "obClaveTexto" || e.target.id === "obSelect") return;
+  guardarObra();
+  pintarResumenObra();
+});
+document.getElementById("obSelect").addEventListener("change", (e) => elegirObra(Number(e.target.value)));
+document.getElementById("obClaveOk").addEventListener("click", () => {
+  const t = normalizarClave(document.getElementById("obClaveTexto").value);
+  if (t.split("-").length < 4) { obAviso("La clave son cuatro palabras.", true); return; }
+  guardar(CLAVE_CAT, t);
+  catalogoListo = null;   // el catalogo tambien usa esta clave
+  obrasListo = null;
+  iniciarObras();
+});
+
+document.getElementById("formObras").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!OBR.actual) return;
+  document.activeElement && document.activeElement.blur();
+  const estado = document.getElementById("estadoObra");
+  const btn = document.getElementById("btnObra");
+  const compartir = document.getElementById("btnCompartirObra");
+  estado.classList.remove("error");
+  compartir.hidden = true;
+  const datos = leerDatosObra();
+  if (!datos.cliente) { estado.classList.add("error"); estado.textContent = "Ingresá el nombre del cliente."; return; }
+  const k = calcularObra(OBR.actual, datos);
+  if (k.faltan === OBR.actual.items.length &&
+      !confirm("Ningún ítem tiene precio: el presupuesto va a decir «a cotizar» en todos. ¿Generarlo igual?")) return;
+
+  btn.disabled = true;
+  estado.style.color = "var(--cafe-medio)";
+  estado.textContent = "Armando el presupuesto...";
+  try {
+    if (typeof PDFLib === "undefined") throw new Error("no se pudo cargar el generador (revisá tu conexión)");
+    if (typeof fontkit === "undefined") await cargarScript("catalogo/fontkit.min.js");
+    const [regular, semi] = await Promise.all([traerBytes("catalogo/DMSans-Regular.ttf"), traerBytes("catalogo/DMSans-SemiBold.ttf")]);
+    const bytes = await armarPresupuestoObra({ PDFLib, fontkit, regular, semi, obra: OBR.actual, datos });
+    const nombre = `Presupuesto ${datos.numero} ${nombreArchivoSeguro(datos.cliente)} ${selloFecha()}.pdf`;
+    descargar(bytes, nombre);
+    OBR.pdf = new File([bytes], nombre, { type: "application/pdf" });
+    compartir.hidden = !(navigator.canShare && navigator.canShare({ files: [OBR.pdf] }));
+    guardarProximoNumero("presupuesto", parseInt(datos.numero, 10));
+    refrescarNumero(document.getElementById("obNumero"), "presupuesto");
+    refrescarNumero(inputNumero, "presupuesto");
+    estado.style.color = ""; estado.textContent = "¡Listo! Presupuesto descargado.";
+  } catch (err) {
+    estado.classList.add("error"); estado.textContent = "Error al generar: " + err.message;
+  } finally {
+    btn.disabled = false;
+  }
+});
+document.getElementById("btnCompartirObra").addEventListener("click", () => {
+  if (OBR.pdf) navigator.share({ files: [OBR.pdf], title: OBR.pdf.name }).catch(() => {});
+});
+
 // El link de Francisco trae la clave de la lista mayorista despues del "#". Se guarda, se borra de
 // la barra (no queda en el historial) y se abre el catalogo. La marca de sesion es por si la app se
 // actualiza justo al abrir el link: el service worker nuevo recarga la pagina y el "#" ya no esta.
@@ -1745,6 +2041,7 @@ function revisarLinkClave() {
     history.replaceState(null, "", location.pathname + location.search);
     try { sessionStorage.setItem("sl_cat_link", String(Date.now())); } catch (e) { /* ignorar */ }
     catalogoListo = null;   // si ya estaba abierto, se vuelve a leer con la clave nueva
+    obrasListo = null;      // los presupuestos de obra usan la misma clave
   }
   // La marca vence sola: la recarga del service worker puede llegar despues de mostrar la lista.
   let vinoDelLink = !!m;

@@ -1,6 +1,6 @@
 // Service worker: la app funciona sin internet, pero cuando HAY internet
 // siempre trae la version nueva (asi los cambios se ven al instante).
-const CACHE = "membrete-sl-v5";
+const CACHE = "membrete-sl-v6";
 // Lo pesado del catalogo (molde PDF, fuentes, fontkit) va en un cache aparte que NO se borra en
 // cada version nueva: bajarlo de nuevo cuesta ~5 MB. Cuando el molde cambia, cambia su nombre
 // (plantilla-<fecha>.pdf) y la app borra el viejo. Mismo nombre que CACHE_CATALOGO en index.html.
@@ -16,7 +16,9 @@ const ASSETS = [
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png",
   "./catalogo/productos.json",
-  "./catalogo/mayorista.enc.json"
+  "./catalogo/mayorista.enc.json",
+  "./presupuestos/obras.js",
+  "./presupuestos/obras.enc.json"
 ];
 
 self.addEventListener("install", (e) => {

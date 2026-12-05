@@ -18,6 +18,27 @@ Los dos llevan **numeración correlativa** y salen firmados al pie por
 La tercera pestaña es el **Catálogo**: arma el catálogo de productos en PDF (el mismo
 diseño del catálogo mayorista) con los precios que se elijan.
 
+La cuarta pestaña es **Presupuestos**: los presupuestos de obra que ya vienen armados (cada ítem
+con su foto, medidas, cantidad y especificación).
+
+### Presupuestos de obra
+
+- Se elige la obra, se completa el cliente y se pone el **precio unitario de cada ítem**. El
+  subtotal, el total, el anticipo y el saldo se calculan solos mientras se escribe.
+- **Ajustes**: descuento %, flete e instalación, IVA %, anticipo %, validez (días) y plazo (días
+  hábiles). Lo que queda vacío no aparece en el PDF. Un ítem sin precio sale «a cotizar».
+- **Generar PDF** arma el presupuesto con el diseño blanco de Skin Leather (sin el membrete marrón),
+  en las páginas que haga falta, firmado por Gabriel Levene. Después aparece **Compartir el PDF**.
+- Usa **la misma numeración** que la pestaña Presupuesto.
+- Precios y ajustes quedan guardados en el teléfono, por obra.
+
+Las obras viajan **cifradas** (`presupuestos/obras.enc.json`) con **la misma clave** que la lista
+mayorista: este sitio es público y ahí va el proyecto de un cliente. Si el teléfono ya tiene la clave
+del catálogo, abre los presupuestos sin pedir nada. Los arma Francisco desde
+`SkinLeather/Presupuestos/` con `python publicar_en_app.py <ruta a SkinLeather-Docs>`: lee cada
+`<obra>/presupuesto.json` con sus imágenes. Los precios no viajan nunca. El PDF lo dibuja
+`presupuestos/obras.js` (pdf-lib + las fuentes DM Sans del catálogo).
+
 ### El catálogo
 
 - **Mayorista o minorista**: cada lista tiene sus propios precios. Mayorista dice
